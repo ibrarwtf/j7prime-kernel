@@ -38,6 +38,8 @@ gh workflow run kernel.yml -f mode=stable -f builds=p2 -f build_dir=kernel/7.3.4
 
 `p2l` (`kernel/7.3.4/p2l.fragment`) = p2 + the standalone S2MU005 charger/RGB LED driver (`0016`-`0017`) as a module, same release name, for loading by hand; no DT client node, so nothing loads it automatically. Not ready: the phone reset during its unbind in the first test.
 
+`p2h` (`kernel/7.3.4/p2h.fragment`) = p2 + `CONFIG_USB_CONFIGFS_F_HID` (`usb_f_hid.ko` as a module), same release name, so the HID gadget function can be loaded by hand into the running p2 kernel without a reboot.
+
 `patches/7.3.4-emmc-hs200/` (not applied by any build): eMMC HS200, 6x faster reads and clean in a 15-minute verify run, but three unexplained silent hangs on boots that carried it; parked.
 
 ## Running and downloading

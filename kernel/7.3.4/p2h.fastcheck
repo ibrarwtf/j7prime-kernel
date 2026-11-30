@@ -1,0 +1,2 @@
+# p2h: build the HID function first
+drivers/usb/gadget/function/usb_f_hid.o
