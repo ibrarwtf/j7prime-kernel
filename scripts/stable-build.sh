@@ -80,6 +80,22 @@ rel=$(mk -s kernelrelease)
 echo "kernelrelease: $rel"
 case "$rel" in *-"$BUILD"*|*-j7"$BUILD"*) ;; *) echo "::warning::kernelrelease '$rel' does not carry the build id";; esac
 
+# optional modules-only build (<id>.modonly lists in-tree module directories): modules_prepare + those
+# directories, no vmlinux. Only for kernels without MODVERSIONS (vermagic is the only ABI check), so the
+# modules load into the already-built kernel with the same config; modpost cannot resolve vmlinux symbols.
+modonly=$(grep -v '^#' "$top/$BUILD_DIR/$BUILD.modonly" 2>/dev/null || true)
+if [ -n "$modonly" ]; then
+	grep -q '^CONFIG_MODVERSIONS=y' .config && { echo "::error::modonly needs MODVERSIONS off"; exit 1; }
+	mk modules_prepare
+	for d in $modonly; do mk M="$d" KBUILD_MODPOST_WARN=1 modules; done
+	mkdir -p "$OUT/ko"
+	for d in $modonly; do find "$d" -name '*.ko' -exec cp {} "$OUT/ko/" \; ; done
+	cp .config "$OUT/config"
+	echo "$rel" >"$OUT/release.txt"
+	ls -la "$OUT/ko"
+	exit 0
+fi
+
 # fail fast: the DTB and our two drivers before the long build
 mk exynos/exynos7870-on7xelte.dtb
 mk drivers/power/supply/s2mu005_fg.o drivers/input/keyboard/mip4_touchkey.o
